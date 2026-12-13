@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}ApriPoster{% endblock %}</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="https://unpkg.com/htmx.org@2.0.3"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/">ApriPoster</a>
+    <nav class="nav">
+      <a href="/">Потоки</a>
+      <a href="/queue">Очередь</a>
+      <a href="/compose">Создать пост</a>
+      <a href="/history">История</a>
+      <a href="/logs">Логи</a>
+      <a href="/settings">Настройки</a>
+      <a class="btn btn-primary" href="/pipelines/new">+ Новый поток</a>
+    </nav>
+  </header>
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

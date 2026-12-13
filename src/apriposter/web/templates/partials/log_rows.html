@@ -1,0 +1,17 @@
+{% if not entries %}
+<tr>
+  <td colspan="4" class="muted">Записей пока нет.</td>
+</tr>
+{% endif %}
+{% for entry in entries %}
+<tr>
+  <td class="muted" style="white-space: nowrap;">{{ entry.timestamp }}</td>
+  <td>
+    <span class="badge {% if entry.level == 'ERROR' %}badge-failed{% elif entry.level == 'WARNING' %}badge-pending_moderation{% else %}badge-queued{% endif %}">
+      {{ entry.level }}
+    </span>
+  </td>
+  <td class="muted"><code>{{ entry.logger_name }}</code></td>
+  <td style="white-space: pre-wrap; word-break: break-word;">{{ entry.message }}</td>
+</tr>
+{% endfor %}

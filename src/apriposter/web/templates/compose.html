@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Создать пост — ApriPoster{% endblock %}
+
+{% block content %}
+<h2>Создать пост вручную</h2>
+
+{% if error %}
+  <div class="alert-err">{{ error }}</div>
+{% endif %}
+
+{% if not pipelines %}
+  <div class="card">
+    <p>Сначала создайте хотя бы один поток, чтобы выбрать целевой канал и подпись.</p>
+    <a href="/pipelines/new" class="btn btn-primary">+ Новый поток</a>
+  </div>
+{% else %}
+<form method="post" action="/compose" class="card">
+  <div class="form-grid" style="margin-bottom: 0.85rem;">
+    <div>
+      <label>Поток (целевой канал и подпись)</label>
+      <select name="pipeline_id" required>
+        {% for p in pipelines %}
+          <option value="{{ p.id }}">{{ p.name }} ({{ p.tg_target.chat_id }})</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label>Запланировать на время (если в очередь)</label>
+      <input type="datetime-local" name="scheduled_for" style="width: 100%; padding: 0.45rem; border-radius: 8px; border: 1px solid var(--border); background: #0f172a; color: var(--text);">
+    </div>
+  </div>
+
+  <div style="margin-bottom: 0.85rem;">
+    <label>Текст поста</label>
+    <textarea name="text" rows="5" placeholder="Введите текст для Telegram-канала..."></textarea>
+  </div>
+
+  <div style="margin-bottom: 1rem;">
+    <label>Ссылки на фото (по одной на строке, до 10, опционально)</label>
+    <textarea name="photo_urls_raw" rows="3" placeholder="https://example.com/image1.jpg"></textarea>
+  </div>
+
+  <div style="display: flex; flex-wrap: wrap; gap: 0.65rem;">
+    <button type="submit" name="action" value="queue" class="btn btn-primary">🕒 Добавить в очередь</button>
+    <button type="submit" name="action" value="publish" class="btn btn-success">✅ Опубликовать сейчас</button>
+    <a href="/queue" class="btn">Отмена</a>
+  </div>
+</form>
+{% endif %}
+{% endblock %}

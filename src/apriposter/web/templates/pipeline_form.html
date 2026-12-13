@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+{% block title %}{% if pipeline %}Редактирование потока{% else %}Новый поток{% endif %} — ApriPoster{% endblock %}
+
+{% block content %}
+<h2>{% if pipeline %}Редактировать поток «{{ pipeline.name }}»{% else %}Создать поток (ВК → Telegram){% endif %}</h2>
+
+{% if error %}
+  <div class="alert-err">{{ error }}</div>
+{% endif %}
+
+<form method="post" action="{% if pipeline %}/pipelines/{{ pipeline.id }}/edit{% else %}/pipelines{% endif %}" class="card">
+  <div class="form-grid">
+    <div>
+      <label>Название потока</label>
+      <input type="text" name="name" required value="{{ pipeline.name if pipeline else '' }}" placeholder="Например: Новости дизайна">
+    </div>
+    {% if not pipeline %}
+    <div>
+      <label>Источник ВК (ссылка, screen_name или ID)</label>
+      <input type="text" name="vk_input" required placeholder="https://vk.com/apri_test">
+    </div>
+    {% else %}
+    <div>
+      <label>Источник ВК</label>
+      <input type="text" disabled value="{{ pipeline.vk_source.title }} ({{ pipeline.vk_source.owner_id }})">
+    </div>
+    {% endif %}
+    <div>
+      <label>Канал Telegram (@username или -100...)</label>
+      <input type="text" name="tg_chat_id" required value="{{ pipeline.tg_target.chat_id if pipeline else '' }}" placeholder="@my_channel">
+    </div>
+    <div>
+      <label>Название канала (для удобства)</label>
+      <input type="text" name="tg_title" value="{{ pipeline.tg_target.title if pipeline else '' }}" placeholder="Мой ТГ-канал">
+    </div>
+  </div>
+
+  <hr style="border-color: var(--border); margin: 1rem 0;">
+
+  <div class="form-grid">
+    <div>
+      <label>Лимит постов за сбор (fetch_limit)</label>
+      <input type="number" name="fetch_limit" min="1" max="100" value="{{ pipeline.fetch_limit if pipeline else 15 }}">
+    </div>
+    <div>
+      <label>Окно свежести (часов, max_age_hours)</label>
+      <input type="number" name="max_age_hours" min="1" max="720" value="{{ pipeline.max_age_hours if pipeline else 24 }}">
+    </div>
+    <div>
+      <label>Интервал автопроверки (мин)</label>
+      <input type="number" name="poll_interval_minutes" min="1" value="{{ pipeline.poll_interval_minutes if pipeline else 5 }}">
+    </div>
+    <div>
+      <label>Стратегия подписи >1024 симв.</label>
+      {% set cs = pipeline.caption_strategy if pipeline else 'hidden_link' %}
+      <select name="caption_strategy">
+        <option value="hidden_link" {% if cs == 'hidden_link' %}selected{% endif %}>Скрытая ссылка (1 фото) / Split (альбом)</option>
+        <option value="split_message" {% if cs == 'split_message' %}selected{% endif %}>Разбить на 2 сообщения</option>
+        <option value="ai_compress" {% if cs == 'ai_compress' %}selected{% endif %}>AI-сжатие (если задан ключ)</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="form-grid" style="margin-top: 0.75rem;">
+    <label class="checkbox-row">
+      <input type="checkbox" name="moderation_required" value="true" {% if not pipeline or pipeline.moderation_required %}checked{% endif %}>
+      Предмодерация в Telegram-боте
+    </label>
+    <label class="checkbox-row">
+      <input type="checkbox" name="auto_poll_enabled" value="true" {% if not pipeline or pipeline.auto_poll_enabled %}checked{% endif %}>
+      Автопроверка пока программа запущена
+    </label>
+  </div>
+
+  <hr style="border-color: var(--border); margin: 1rem 0;">
+
+  <h3>Фильтры и очистка текста</h3>
+  {% set fc = pipeline.filter_config if pipeline else {} %}
+  <div class="form-grid">
+    <div>
+      <label>Стоп-слова (по одному на строке или через запятую)</label>
+      <textarea name="stop_words" rows="3" placeholder="казино&#10;ставки">{{ (fc.get('stop_words') or []) | join('\n') }}</textarea>
+    </div>
+    <div>
+      <label>Обрезать хвост с фразы (по одной на строке)</label>
+      <textarea name="tail_cut_phrases" rows="3" placeholder="Подписывайся на наш паблик">{{ (fc.get('tail_cut_phrases') or []) | join('\n') }}</textarea>
+    </div>
+  </div>
+
+  <div style="margin-top: 0.75rem;">
+    <label>Замены текста (по одной на строке: <code>Найти =&gt; Заменить</code> или <code>re:регулярка =&gt; Заменить</code>)</label>
+    <textarea name="replace_rules_raw" rows="3" placeholder="vk.com/old_group =&gt; t.me/my_channel&#10;re:Реклама\.\s* =&gt; ">{{ replace_rules_text or '' }}</textarea>
+  </div>
+
+  <div class="form-grid" style="margin-top: 0.5rem;">
+    <label class="checkbox-row">
+      <input type="checkbox" name="strip_vk_mentions" value="true" {% if fc.get('strip_vk_mentions', True) %}checked{% endif %}>
+      Убирать [club123|упоминания] ВК
+    </label>
+    <label class="checkbox-row">
+      <input type="checkbox" name="strip_group_hashtags" value="true" {% if fc.get('strip_group_hashtags', True) %}checked{% endif %}>
+      Убирать @паблик из хештегов
+    </label>
+    <label class="checkbox-row">
+      <input type="checkbox" name="skip_external_links" value="true" {% if fc.get('skip_external_links', False) %}checked{% endif %}>
+      Пропускать посты со ссылками
+    </label>
+    <label class="checkbox-row">
+      <input type="checkbox" name="skip_pinned" value="true" {% if fc.get('skip_pinned', True) %}checked{% endif %}>
+      Пропускать закреплённые посты
+    </label>
+    <label class="checkbox-row">
+      <input type="checkbox" name="dedup_by_content" value="true" {% if fc.get('dedup_by_content', True) %}checked{% endif %}>
+      Дедупликация по смыслу/хэшу (внутри канала)
+    </label>
+  </div>
+
+  <hr style="border-color: var(--border); margin: 1rem 0;">
+
+  <h3>Подпись и расписание очереди</h3>
+  {% set fmt = pipeline.format_config if pipeline else {} %}
+  {% set sc = pipeline.schedule_config if pipeline else {} %}
+  <div style="margin-bottom: 0.85rem;">
+    <label>HTML-подпись канала</label>
+    <textarea name="signature_html" rows="2" placeholder='👉 &lt;a href="https://t.me/my_channel"&gt;Подписаться&lt;/a&gt;'>{{ fmt.get('signature_html') or '' }}</textarea>
+  </div>
+  <div class="form-grid" style="margin-bottom: 0.85rem;">
+    <div>
+      <label>URL-кнопки под постом (по одной: Текст | https://...)</label>
+      <textarea name="url_buttons_raw" rows="2" placeholder="Наш сайт | https://example.com&#10;Обсудить | https://t.me/chat">{{ url_buttons_text or '' }}</textarea>
+    </div>
+    <div>
+      <label>Кастомный AI-промпт (если задан AI_API_KEY)</label>
+      <textarea name="ai_prompt" rows="2" placeholder="Перепиши кратко, в дружелюбном стиле...">{{ fmt.get('ai_prompt') or '' }}</textarea>
+    </div>
+  </div>
+  <div class="form-grid">
+    <div>
+      <label>Интервал между постами в очереди (мин)</label>
+      <input type="number" name="post_interval_minutes" min="1" value="{{ sc.get('post_interval_minutes', 30) }}">
+    </div>
+    <div>
+      <label>Тихие часы: начало (ЧЧ:ММ)</label>
+      <input type="text" name="quiet_hours_start" value="{{ sc.get('quiet_hours_start') or '' }}" placeholder="23:00">
+    </div>
+    <div>
+      <label>Тихие часы: конец (ЧЧ:ММ)</label>
+      <input type="text" name="quiet_hours_end" value="{{ sc.get('quiet_hours_end') or '' }}" placeholder="08:00">
+    </div>
+    <div>
+      <label>Лимит постов в день</label>
+      <input type="number" name="daily_limit" min="1" value="{{ sc.get('daily_limit', 20) }}">
+    </div>
+  </div>
+
+  <div style="margin-top: 1.25rem; display: flex; gap: 0.75rem;">
+    <button type="submit" class="btn btn-primary">Сохранить</button>
+    <a href="/" class="btn">Отмена</a>
+  </div>
+</form>
+
+<details class="card" style="margin-top: 1rem;">
+  <summary style="cursor: pointer; font-weight: 600;">🧪 Песочница фильтров (проверить правила до сохранения)</summary>
+  <form hx-post="/pipelines/preview-text" hx-target="#sandbox-preview-result" hx-swap="innerHTML" hx-include="closest body form" style="margin-top: 0.85rem;">
+    <label>Вставьте тестовый текст поста из ВК</label>
+    <textarea name="sample_text" rows="4" placeholder="Привет [club123|Дизайн]! #новости@my_group&#10;Подписывайся на наш паблик..."></textarea>
+    <div style="margin-top: 0.65rem;">
+      <button type="submit" class="btn btn-primary">Проверить с текущими фильтрами</button>
+    </div>
+  </form>
+  <div id="sandbox-preview-result" style="margin-top: 0.85rem;"></div>
+</details>
+{% endblock %}

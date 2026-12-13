@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}История — ApriPoster{% endblock %}
+
+{% block content %}
+<div class="row-between" style="margin-bottom: 1rem;">
+  <h2 style="margin: 0;">История постов (последние 100)</h2>
+  <form method="get" action="/history" style="display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center;">
+    <select name="status" onchange="this.form.submit()" style="width: auto;">
+      <option value="all" {% if current_status == 'all' %}selected{% endif %}>Все статусы</option>
+      <option value="published" {% if current_status == 'published' %}selected{% endif %}>Опубликованные</option>
+      <option value="skipped" {% if current_status == 'skipped' %}selected{% endif %}>Пропущенные</option>
+      <option value="failed" {% if current_status == 'failed' %}selected{% endif %}>С ошибкой</option>
+      <option value="queued" {% if current_status == 'queued' %}selected{% endif %}>В очереди</option>
+      <option value="pending_moderation" {% if current_status == 'pending_moderation' %}selected{% endif %}>На модерации</option>
+    </select>
+    <select name="pipeline_id" onchange="this.form.submit()" style="width: auto;">
+      <option value="">Все потоки</option>
+      {% for p in pipelines %}
+        <option value="{{ p.id }}" {% if current_pipeline_id == p.id %}selected{% endif %}>{{ p.name }}</option>
+      {% endfor %}
+    </select>
+  </form>
+</div>
+
+<div class="card" style="overflow-x: auto;">
+  <table class="table">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Поток</th>
+        <th>Статус</th>
+        <th>Фото</th>
+        <th>Текст</th>
+        <th>Причина / Ошибка</th>
+        <th>Действие</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for post in posts %}
+      <tr>
+        <td>#{{ post.id }}</td>
+        <td>{{ post.pipeline.name if post.pipeline else post.pipeline_id }}</td>
+        <td><span class="badge badge-{{ post.status }}">{{ post.status }}</span></td>
+        <td>{{ (post.photo_urls or []) | length }}</td>
+        <td class="muted">{{ (post.effective_text or post.original_text)[:120] }}</td>
+        <td class="muted">{{ post.skip_reason or post.error_message or '—' }}</td>
+        <td>
+          {% if post.status == 'failed' %}
+          <form method="post" action="/history/{{ post.id }}/retry" style="margin: 0;">
+            <button type="submit" class="btn btn-primary" style="padding: 0.25rem 0.6rem; font-size: 0.8rem;">Повторить</button>
+          </form>
+          {% else %}
+          —
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

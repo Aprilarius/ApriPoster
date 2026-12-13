@@ -1,0 +1,30 @@
+<div class="card" id="pipeline-{{ pipeline.id }}">
+  <div class="row-between">
+    <div>
+      <strong>{{ pipeline.name }}</strong>
+      {% if pipeline.is_active %}
+        <span class="badge badge-on">Активен</span>
+      {% else %}
+        <span class="badge badge-off">Выкл</span>
+      {% endif %}
+      <div class="muted" style="margin-top: 0.25rem;">
+        ВК: <code>{{ pipeline.vk_source.title }}</code> → ТГ: <code>{{ pipeline.tg_target.chat_id }}</code>
+        • Окно: {{ pipeline.max_age_hours }}ч, лимит {{ pipeline.fetch_limit }}
+        {% if pipeline.moderation_required %}• Предмодерация{% else %}• Авто-очередь{% endif %}
+      </div>
+      {% if fetch_msg %}
+        <div style="margin-top: 0.35rem; color: var(--primary); font-size: 0.88rem;">{{ fetch_msg }}</div>
+      {% endif %}
+    </div>
+    <div style="display: flex; flex-wrap: wrap; gap: 0.45rem;">
+      <button class="btn btn-primary" hx-post="/pipelines/{{ pipeline.id }}/fetch" hx-target="#pipeline-{{ pipeline.id }}" hx-swap="outerHTML">Забрать сейчас</button>
+      <button class="btn" hx-post="/pipelines/{{ pipeline.id }}/toggle" hx-target="#pipeline-{{ pipeline.id }}" hx-swap="outerHTML">
+        {% if pipeline.is_active %}Пауза{% else %}Включить{% endif %}
+      </button>
+      <a class="btn" href="/pipelines/{{ pipeline.id }}/edit">Настройки</a>
+      <form method="post" action="/pipelines/{{ pipeline.id }}/delete" style="display:inline;" onsubmit="return confirm('Удалить поток?');">
+        <button type="submit" class="btn btn-danger">Удалить</button>
+      </form>
+    </div>
+  </div>
+</div>

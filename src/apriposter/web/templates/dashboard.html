@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Потоки — ApriPoster{% endblock %}
+
+{% block content %}
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-value">{{ pipelines|length }}</div>
+    <div class="stat-label">Всего потоков</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value">{{ pending_count }}</div>
+    <div class="stat-label">На модерации</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value">{{ queued_count }}</div>
+    <div class="stat-label">В очереди</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value">{{ published_count }}</div>
+    <div class="stat-label">Опубликовано</div>
+  </div>
+</div>
+
+<div class="row-between" style="margin-bottom: 1rem;">
+  <h2 style="margin: 0;">Потоки (ВК → Telegram)</h2>
+  {% if pipelines %}
+  <form method="post" action="/pipelines/fetch-all" style="margin: 0;">
+    <button type="submit" class="btn btn-primary">Забрать из всех активных</button>
+  </form>
+  {% endif %}
+</div>
+
+{% if fetch_all_msg %}
+  <div class="card" style="border-color: var(--primary); color: var(--primary);">
+    {{ fetch_all_msg }}
+  </div>
+{% endif %}
+
+{% if not pipelines %}
+  <div class="card">
+    <p>Пока нет ни одного потока. Нажмите <strong>+ Новый поток</strong>, чтобы связать паблик ВК с каналом Telegram.</p>
+  </div>
+{% endif %}
+
+{% for pipeline in pipelines %}
+  {% include "partials/pipeline_row.html" %}
+{% endfor %}
+{% endblock %}

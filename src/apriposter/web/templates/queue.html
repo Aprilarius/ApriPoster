@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Очередь — ApriPoster{% endblock %}
+
+{% block content %}
+<div class="row-between" style="margin-bottom: 1rem;">
+  <h2 style="margin: 0;">Очередь и предмодерация</h2>
+  {% if posts %}
+  <form method="post" action="/queue/approve-all" style="margin: 0;">
+    <button type="submit" class="btn btn-success">✅ Одобрить все на модерации → в очередь</button>
+  </form>
+  {% endif %}
+</div>
+
+{% if not posts %}
+  <div class="card">
+    <p class="muted">Очередь пуста.</p>
+  </div>
+{% endif %}
+
+{% for post in posts %}
+  {% include "partials/queue_item.html" %}
+{% endfor %}
+{% endblock %}

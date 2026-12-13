@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Настройки и диагностика — ApriPoster{% endblock %}
+
+{% block content %}
+<h2>Настройки и диагностика</h2>
+
+{% if import_msg %}
+  <div class="card" style="border-color: var(--primary); color: var(--primary);">
+    {{ import_msg }}
+  </div>
+{% endif %}
+
+<div class="card">
+  <h3 style="margin-top: 0;">Конфигурация (.env)</h3>
+  <table class="table">
+    <tbody>
+      <tr>
+        <td>Telegram Bot Token</td>
+        <td>
+          {% if tg_configured %}
+            <span class="badge badge-on">Задан</span>
+          {% else %}
+            <span class="badge badge-failed">Не задан</span>
+          {% endif %}
+        </td>
+      </tr>
+      <tr>
+        <td>VK Token</td>
+        <td>
+          {% if vk_configured %}
+            <span class="badge badge-on">Задан</span>
+          {% else %}
+            <span class="badge badge-failed">Не задан</span>
+          {% endif %}
+        </td>
+      </tr>
+      <tr>
+        <td>Администраторы бота (ADMIN_TG_IDS)</td>
+        <td><strong>{{ admin_count }}</strong></td>
+      </tr>
+      <tr>
+        <td>AI-адаптер (опциональный)</td>
+        <td>
+          {% if ai_enabled %}
+            <span class="badge badge-on">Включён ({{ ai_model }})</span>
+            <div class="muted">{{ ai_base_url }}</div>
+          {% else %}
+            <span class="badge badge-off">Выключен (без ключа)</span>
+          {% endif %}
+        </td>
+      </tr>
+      <tr>
+        <td>База данных</td>
+        <td><code>{{ db_path }}</code> <span class="muted">({{ db_size }})</span></td>
+      </tr>
+      <tr>
+        <td>Веб-сервер</td>
+        <td><code>http://{{ web_bind }}</code></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div style="margin-top: 1rem;">
+    <button class="btn btn-primary" hx-post="/settings/test-connections" hx-target="#conn-test-result" hx-swap="innerHTML">
+      Проверить подключение к VK и Telegram
+    </button>
+    <div id="conn-test-result" style="margin-top: 0.75rem;"></div>
+  </div>
+</div>
+
+<div class="card">
+  <h3 style="margin-top: 0;">Бэкап и перенос потоков (ПК ↔ Android Termux)</h3>
+  <p class="muted">Экспортирует настройки потоков, фильтров и расписания в JSON (без секретных токенов из .env).</p>
+  <div style="display: flex; flex-wrap: wrap; gap: 1rem; align-items: center;">
+    <a href="/settings/export" class="btn btn-primary">⬇️ Скачать JSON бэкап</a>
+    <form method="post" action="/settings/import" enctype="multipart/form-data" style="display: flex; gap: 0.5rem; align-items: center;">
+      <input type="file" name="file" accept=".json,application/json" required style="color: var(--muted);">
+      <button type="submit" class="btn">⬆️ Импортировать JSON</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

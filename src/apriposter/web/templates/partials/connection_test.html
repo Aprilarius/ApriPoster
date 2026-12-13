@@ -1,0 +1,10 @@
+<div style="padding: 0.75rem; border-radius: 8px; border: 1px solid var(--border); background: #0f172a;">
+  <div style="margin-bottom: 0.4rem;">
+    <strong>Telegram Bot API:</strong>
+    <span class="badge {% if tg_ok %}badge-on{% else %}badge-failed{% endif %}">{{ tg_result }}</span>
+  </div>
+  <div>
+    <strong>VK API:</strong>
+    <span class="badge {% if vk_ok %}badge-on{% else %}badge-failed{% endif %}">{{ vk_result }}</span>
+  </div>
+</div>

@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ApriPoster — VK → Telegram Autoposter</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #38bdf8;
+      --accent: #6366f1;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    a { color: var(--primary); text-decoration: none; }
+    .container { max-width: 1080px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+    .hero {
+      text-align: center;
+      padding-bottom: 2.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .hero img {
+      width: 100%;
+      max-width: 960px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+    .hero h1 { font-size: 2.4rem; margin: 1.25rem 0 0.5rem; }
+    .hero p { color: var(--muted); max-width: 720px; margin: 0 auto 1.5rem; font-size: 1.08rem; }
+    .cta-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; }
+    .btn {
+      display: inline-block;
+      padding: 0.65rem 1.25rem;
+      border-radius: 10px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #0f172a;
+      border: none;
+    }
+    h2 { margin-top: 2.75rem; font-size: 1.6rem; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.15rem;
+    }
+    .card h3 { margin: 0 0 0.4rem; font-size: 1.05rem; color: var(--primary); }
+    .card p { margin: 0; color: var(--muted); font-size: 0.94rem; }
+    .shots {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+      gap: 1.25rem;
+      margin-top: 1rem;
+    }
+    .shot-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.85rem;
+    }
+    .shot-card img { width: 100%; border-radius: 8px; border: 1px solid var(--border); }
+    .shot-card div { margin-top: 0.5rem; font-weight: 600; font-size: 0.95rem; }
+    pre {
+      background: #020617;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem;
+      overflow-x: auto;
+      color: #e2e8f0;
+    }
+    footer {
+      margin-top: 3rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <section class="hero">
+      <img src="assets/cover.jpg" alt="ApriPoster Cover" />
+      <h1>ApriPoster v1.0.0</h1>
+      <p>
+        Лёгкий и портативный автопостер <strong>ВКонтакте → Telegram</strong> с предмодерацией в 1 тап,
+        умной фильтрацией, расписанием и веб-панелью без Node.js. Работает на Windows ПК, Android Termux и VPS.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://github.com/Aprilarius/ApriPoster">GitHub Репозиторий</a>
+        <a class="btn" href="https://github.com/Aprilarius/ApriPoster/releases/tag/v1.0.0">Скачать релиз v1.0.0</a>
+      </div>
+    </section>
+
+    <section>
+      <h2>Ключевые возможности</h2>
+      <div class="grid">
+        <div class="card">
+          <h3>Только текст и фото</h3>
+          <p>Автоматически пропускает репосты, рекламу, видео, музыку, опросы и документы. Никакого мусора в канале.</p>
+        </div>
+        <div class="card">
+          <h3>Предмодерация в 1 тап</h3>
+          <p>Публикация, очередь, перенос на +1ч/+3ч и правка текста прямо в Telegram (совместимо со встроенным AI-редактором).</p>
+        </div>
+        <div class="card">
+          <h3>Обход лимита 1024 симв.</h3>
+          <p>Скрытая ссылка для 1 фото (до 4096 символов), автоматический split для альбомов и опциональное AI-сжатие.</p>
+        </div>
+        <div class="card">
+          <h3>Безопасный catch-up</h3>
+          <p>После нескольких дней офлайна не заваливает канал старыми постами — работают окна свежести и хэш-дедупликация.</p>
+        </div>
+        <div class="card">
+          <h3>Web UI без Node.js</h3>
+          <p>FastAPI + Jinja2 + HTMX в одном процессе с ботом (~50–100 МБ RAM): песочница фильтров, очередь, логи и JSON-бэкап.</p>
+        </div>
+        <div class="card">
+          <h3>ПК, Termux и Docker</h3>
+          <p>Запускается одним кликом на Windows (start.bat), на старом Android через Termux или в Docker на VPS.</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Скриншоты интерфейса</h2>
+      <div class="shots">
+        <div class="shot-card">
+          <img src="assets/dashboard.png" alt="Панель потоков" />
+          <div>Управление потоками ВК → Telegram</div>
+        </div>
+        <div class="shot-card">
+          <img src="assets/queue.png" alt="Очередь публикаций" />
+          <div>Очередь с миниатюрами и редактированием времени</div>
+        </div>
+        <div class="shot-card">
+          <img src="assets/pipeline_form.png" alt="Настройки фильтров" />
+          <div>Фильтры, автозамены и песочница</div>
+        </div>
+        <div class="shot-card">
+          <img src="assets/settings.png" alt="Диагностика и бэкап" />
+          <div>Диагностика токенов и перенос настроек (JSON)</div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Быстрый старт</h2>
+      <pre>git clone https://github.com/Aprilarius/ApriPoster.git
+cd ApriPoster
+cp .env.example .env
+# Укажите TG_BOT_TOKEN, ADMIN_TG_IDS и VK_TOKEN
+# Windows: start.bat | Android Termux: bash start.sh | Docker: docker compose up -d</pre>
+    </section>
+
+    <footer>
+      ApriPoster v1.0.0 • MIT License • <a href="https://github.com/Aprilarius/ApriPoster">Aprilarius/ApriPoster</a>
+    </footer>
+  </div>
+</body>
+</html>

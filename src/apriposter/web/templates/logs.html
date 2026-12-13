@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Логи — ApriPoster{% endblock %}
+
+{% block content %}
+<div class="row-between" style="margin-bottom: 1rem;">
+  <h2 style="margin: 0;">Журнал событий (последние 100)</h2>
+  <div style="display: flex; gap: 0.5rem; align-items: center;">
+    <select id="log-level-select" name="level" hx-get="/logs/partial" hx-target="#log-rows" hx-swap="innerHTML" style="width: auto;">
+      <option value="ALL" {% if level == 'ALL' %}selected{% endif %}>Все уровни</option>
+      <option value="INFO" {% if level == 'INFO' %}selected{% endif %}>INFO</option>
+      <option value="WARNING" {% if level == 'WARNING' %}selected{% endif %}>WARNING</option>
+      <option value="ERROR" {% if level == 'ERROR' %}selected{% endif %}>ERROR</option>
+    </select>
+    <button class="btn btn-primary" hx-get="/logs/partial" hx-include="#log-level-select" hx-target="#log-rows" hx-swap="innerHTML">
+      Обновить
+    </button>
+  </div>
+</div>
+
+<div class="card" style="overflow-x: auto;">
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Время</th>
+        <th>Уровень</th>
+        <th>Модуль</th>
+        <th>Сообщение</th>
+      </tr>
+    </thead>
+    <tbody id="log-rows">
+      {% include "partials/log_rows.html" %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

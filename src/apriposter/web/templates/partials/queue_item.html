@@ -1,0 +1,30 @@
+<div class="card" id="queue-item-{{ post.id }}">
+  <div class="row-between" style="align-items: flex-start;">
+    <div style="max-width: 72%;">
+      <span class="badge badge-{{ post.status }}">{{ post.status }}</span>
+      <strong>{{ post.pipeline.name if post.pipeline else post.pipeline_id }}</strong>
+      <span class="muted">• Фото: {{ (post.photo_urls or []) | length }}</span>
+      {% if post.scheduled_for %}
+        <span class="badge">🕒 {{ post.scheduled_for.strftime('%d.%m %H:%M UTC') }}</span>
+      {% endif %}
+      {% if action_note %}
+        <span style="color: var(--primary); margin-left: 0.5rem;">({{ action_note }})</span>
+      {% endif %}
+      {% if post.photo_urls %}
+      <div style="display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.55rem;">
+        {% for url in post.photo_urls[:5] %}
+          <img src="{{ url }}" alt="photo" style="max-height: 72px; border-radius: 6px; border: 1px solid var(--border); object-fit: cover;">
+        {% endfor %}
+      </div>
+      {% endif %}
+      <p style="margin: 0.5rem 0 0; white-space: pre-wrap;">{{ (post.effective_text or '(без текста)')[:300] }}</p>
+    </div>
+    {% if post.status in ['queued', 'pending_moderation'] %}
+    <div style="display: flex; flex-wrap: wrap; gap: 0.45rem;">
+      <button class="btn btn-success" hx-post="/queue/{{ post.id }}/publish" hx-target="#queue-item-{{ post.id }}" hx-swap="outerHTML">Опубликовать</button>
+      <button class="btn" hx-get="/queue/{{ post.id }}/edit" hx-target="#queue-item-{{ post.id }}" hx-swap="outerHTML">✏️ Править</button>
+      <button class="btn" hx-post="/queue/{{ post.id }}/skip" hx-target="#queue-item-{{ post.id }}" hx-swap="outerHTML">Пропустить</button>
+    </div>
+    {% endif %}
+  </div>
+</div>

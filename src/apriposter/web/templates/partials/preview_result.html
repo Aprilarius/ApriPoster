@@ -1,0 +1,11 @@
+<div style="padding: 0.85rem; border-radius: 8px; border: 1px solid var(--border); background: #0f172a;">
+  {% if accepted %}
+    <div style="margin-bottom: 0.5rem;">
+      <span class="badge badge-on">Принят</span>
+      <span class="muted">Длина: {{ char_count }} симв. (лимит подписи фото: 1024, текста: 4096)</span>
+    </div>
+    <pre style="margin: 0; white-space: pre-wrap; font-family: inherit;">{{ rendered }}</pre>
+  {% else %}
+    <span class="badge badge-failed">Отклонён: {{ skip_reason }}</span>
+  {% endif %}
+</div>

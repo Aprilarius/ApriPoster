@@ -1,0 +1,16 @@
+<div class="card" id="queue-item-{{ post.id }}">
+  <form hx-post="/queue/{{ post.id }}/edit" hx-target="#queue-item-{{ post.id }}" hx-swap="outerHTML">
+    <div style="margin-bottom: 0.65rem;">
+      <label>Редактировать текст поста #{{ post.id }}</label>
+      <textarea name="edited_text" rows="4">{{ post.effective_text }}</textarea>
+    </div>
+    <div style="margin-bottom: 0.75rem; max-width: 280px;">
+      <label>Запланировать на точное время (опционально)</label>
+      <input type="datetime-local" name="scheduled_for" value="{{ scheduled_local }}" style="width: 100%; padding: 0.45rem; border-radius: 8px; border: 1px solid var(--border); background: #0f172a; color: var(--text);">
+    </div>
+    <div style="display: flex; gap: 0.5rem;">
+      <button type="submit" class="btn btn-primary">Сохранить</button>
+      <a href="/queue" class="btn">Отмена</a>
+    </div>
+  </form>
+</div>
